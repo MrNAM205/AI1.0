@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><script>// Copyright 2019-2024 Tauri Programme within The Commons Conservancy
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
+
+// taken from https://github.com/thedodd/trunk/blob/5c799dc35f1f1d8f8d3d30c8723cbb761a9b6a08/src/autoreload.js
+
+;(function () {
+  const reload_url = 'ws://127.0.0.1:1430/__tauri_cli'
+  const url = reload_url ? reload_url : window.location.href
+  const poll_interval = 5000
+  const reload_upon_connect = () => {
+    window.setTimeout(() => {
+      // when we successfully reconnect, we'll force a
+      // reload (since we presumably lost connection to
+      // tauri-cli due to it being killed)
+      const ws = new WebSocket(url)
+      ws.onopen = () => window.location.reload()
+      ws.onclose = reload_upon_connect
+    }, poll_interval)
+  }
+
+  const ws = new WebSocket(url)
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data)
+    if (msg.reload) {
+      window.location.reload()
+    }
+  }
+  ws.onclose = reload_upon_connect
+})()
+</script>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="styles.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tauri App</title>
+    <script type="module" src="/main.js" defer=""></script>
+  </head>
+
+  <body>
+    <main class="container">
+      <h1>Welcome to Tauri</h1>
+
+      <div class="row">
+        <a href="https://tauri.app" target="_blank">
+          <img src="/assets/tauri.svg" class="logo tauri" alt="Tauri logo">
+        </a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
+          <img src="/assets/javascript.svg" class="logo vanilla" alt="JavaScript logo">
+        </a>
+      </div>
+      <p>Click on the Tauri logo to learn more about the framework</p>
+
+      <form class="row" id="greet-form">
+        <input id="greet-input" placeholder="Enter a name...">
+        <button type="submit">Greet</button>
+      </form>
+      <p id="greet-msg"></p>
+    </main>
+  
+
+</body></html>
